@@ -9,7 +9,7 @@ _orig = torch.load
 def _wl_off(*a, **k):
     k["weights_only"] = False; return _orig(*a, **k)
 torch.load = _wl_off
-_CACHE = "D:/2026/paper/PBB/post/data/ogb_cache"
+_CACHE = "./data/ogb_cache"
 os.makedirs(_CACHE, exist_ok=True)
 os.environ.setdefault("OGB_DIR", _CACHE)
 os.environ.setdefault("TORCH_GEOMETRIC_DIR", _CACHE)

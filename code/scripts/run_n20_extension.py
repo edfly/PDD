@@ -27,7 +27,7 @@ Usage:
   python run_n20_extension.py --arm dense --backbone gin --datasets DD --shots 1 --run-ids 5 6
   python run_n20_extension.py --arm msg   --datasets REDDIT-M5K --shots 1 --run-ids 5 6
   python run_n20_extension.py --merge-only
-NOTE: launch with cwd = D:/2026/paper/PBB (owns data/TU dataset cache).
+NOTE: launch from the project root that owns data/TU (dataset cache).
 """
 import argparse
 import json

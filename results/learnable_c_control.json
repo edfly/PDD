@@ -1,0 +1,788 @@
+{
+  "study": "Exploratory 2-shot learnable-c versus fixed-c control",
+  "role_in_paper": "Appendix C exploratory control; NOT part of the main 1/5-shot tables, does not change the Tier-1 analytic energy accounting.",
+  "interpretive_boundary": "The learned curvature moves by at most about 1.5% from c=1, so the control cannot distinguish a too-weak intervention from genuine curvature insensitivity. It is compatible with, but does not independently establish, the geometric-substrate reading.",
+  "caveats": {
+    "n5_exact_p_floor": "For n=5 the two-sided exact signed-rank minimum p is 2/32=0.0625; four primary cells cannot reach p<0.05 by construction.",
+    "multiple_comparisons": "Six exploratory p values are unadjusted.",
+    "spike_rate_range": "Values reported are arm means, not per-run extrema."
+  },
+  "protocol": {
+    "shots": [
+      2
+    ],
+    "epochs": 50,
+    "episodes_per_epoch": 20,
+    "test_episodes": 30,
+    "lambda_sr": 0.5,
+    "r_target": 0.4,
+    "c_init": 1.0,
+    "seed_base": 42,
+    "device": "cuda"
+  },
+  "arm_definition": {
+    "learnable_c": true,
+    "fixed_c": false,
+    "only_changed_config_key": "learnable_c",
+    "fixed_command": "python.exe orx_run/learnable_c.py --config config/learnable_c.json"
+  },
+  "run_provenance": {
+    "learnable_4ds": {
+      "run_id": "8426536a-4139-4382-ae3c-c5a0f7511d6e",
+      "cell_file": "checkpoint/cells.json",
+      "orx_commit": "a322fa4",
+      "commit_subject": "Resume after host power loss: checkpoint 15 cells, fix no_grad warning spam",
+      "provenance_note": "commit matched by subject in orx git history; launch.json hash is a workspace hash, not a git commit"
+    },
+    "fixed_4ds": {
+      "run_id": "e3f48ed5-dd4b-424f-b99a-ce549f2e7432",
+      "cell_file": "checkpoint/cells.json",
+      "orx_commit": "4b46c49",
+      "commit_subject": "Create output directory before checkpoint write (fixes control crash)",
+      "provenance_note": "commit matched by subject in orx git history; launch.json hash is a workspace hash, not a git commit"
+    },
+    "learnable_reddit10": {
+      "run_id": "a424bded-f402-45b0-9b4d-ae7c0bfae03c",
+      "cell_file": "reddit_cells.json",
+      "orx_commit": "d0f3a20",
+      "commit_subject": "Extend learnable-c REDDIT arm to 10 seeds: n_runs 5->10, resume from parent's 5 cells",
+      "provenance_note": "commit matched by subject in orx git history; launch.json hash is a workspace hash, not a git commit"
+    },
+    "fixed_reddit10": {
+      "run_id": "be97e6be-92a4-4cc4-bb47-8647db17339d",
+      "cell_file": "reddit_cells.json",
+      "orx_commit": "4f3759a",
+      "commit_subject": "Extend fixed-c REDDIT arm to 10 seeds: n_runs 5->10, resume from parent's 5 cells",
+      "provenance_note": "commit matched by subject in orx git history; launch.json hash is a workspace hash, not a git commit"
+    },
+    "learnable_reddit5": {
+      "run_id": "6c8cd028-3ef8-4735-99da-b2279830e39b",
+      "cell_file": "reddit_cells.json",
+      "orx_commit": "145d353",
+      "commit_subject": "REDDIT-M5K repair: correct dataset key, 5 cells from zero (learnable c)",
+      "provenance_note": "commit matched by subject in orx git history; launch.json hash is a workspace hash, not a git commit"
+    },
+    "fixed_reddit5": {
+      "run_id": "f9619161-5372-431f-95f5-94efa6f40868",
+      "cell_file": "reddit_cells.json",
+      "orx_commit": "00c0b39",
+      "commit_subject": "REDDIT-M5K repair: correct dataset key, 5 cells from zero (fixed c)",
+      "provenance_note": "commit matched by subject in orx git history; launch.json hash is a workspace hash, not a git commit"
+    }
+  },
+  "arm_equivalence_audit": "Both arms share the runner, fixed command, runner config, shots, runs, seed_base, lambda_sr, r_target and c_init; the guarded diff is config.learnable_c only (asserted at generation time). The REDDIT 10-seed nodes additionally share the 5-seed parent checkpoints; their distinct commits (d0f3a20 / 4f3759a) change only n_runs 5->10.",
+  "statistics_convention": {
+    "std": "population standard deviation (ddof=0)",
+    "delta": "mean(fixed) - mean(learnable), percentage points; positive = fixed higher",
+    "sign_count": "runs with fixed accuracy greater than learnable accuracy",
+    "p": "two-sided exact Wilcoxon signed-rank, average ranks for ties, full 2^n enumeration"
+  },
+  "blocks": [
+    {
+      "dataset": "MUTAG",
+      "shot": 2,
+      "n": 5,
+      "n_label": "n=5",
+      "learnable_c": {
+        "accuracy_mean": 81.5333,
+        "accuracy_std": 8.1339,
+        "spike_rate_mean": 0.408909,
+        "c_final_mean": 1.011534,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 91.3333,
+            "spike_rate": 0.405566,
+            "c_final": 1.000816,
+            "elapsed_sec": 5928.7
+          },
+          {
+            "run_id": 1,
+            "accuracy": 68.6667,
+            "spike_rate": 0.401834,
+            "c_final": 1.013312,
+            "elapsed_sec": 6449.1
+          },
+          {
+            "run_id": 2,
+            "accuracy": 87.6667,
+            "spike_rate": 0.424291,
+            "c_final": 1.014273,
+            "elapsed_sec": 5789.8
+          },
+          {
+            "run_id": 3,
+            "accuracy": 83.6667,
+            "spike_rate": 0.406597,
+            "c_final": 1.027939,
+            "elapsed_sec": 4837.8
+          },
+          {
+            "run_id": 4,
+            "accuracy": 76.3333,
+            "spike_rate": 0.406256,
+            "c_final": 1.001331,
+            "elapsed_sec": 4660.3
+          }
+        ]
+      },
+      "fixed_c": {
+        "accuracy_mean": 81.2667,
+        "accuracy_std": 7.5082,
+        "spike_rate_mean": 0.405999,
+        "c_final_mean": 1.0,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 90.6667,
+            "spike_rate": 0.396524,
+            "c_final": 1.0,
+            "elapsed_sec": 5232.5
+          },
+          {
+            "run_id": 1,
+            "accuracy": 70.3333,
+            "spike_rate": 0.397667,
+            "c_final": 1.0,
+            "elapsed_sec": 4471.2
+          },
+          {
+            "run_id": 2,
+            "accuracy": 87.3333,
+            "spike_rate": 0.4239,
+            "c_final": 1.0,
+            "elapsed_sec": 4379.8
+          },
+          {
+            "run_id": 3,
+            "accuracy": 82.6667,
+            "spike_rate": 0.406331,
+            "c_final": 1.0,
+            "elapsed_sec": 4610.3
+          },
+          {
+            "run_id": 4,
+            "accuracy": 75.3333,
+            "spike_rate": 0.405572,
+            "c_final": 1.0,
+            "elapsed_sec": 4022.8
+          }
+        ]
+      },
+      "delta_pp_fixed_minus_learnable": -0.2667,
+      "sign_count_fixed_higher": "1/5",
+      "wilcoxon_exact_p_two_sided": 0.5625,
+      "wilcoxon_W_plus": 5.0,
+      "wilcoxon_W_minus": 10.0,
+      "per_run_delta_pp": [
+        -0.6667,
+        1.6667,
+        -0.3333,
+        -1.0,
+        -1.0
+      ],
+      "significant_at_0.05": false
+    },
+    {
+      "dataset": "PROTEINS",
+      "shot": 2,
+      "n": 5,
+      "n_label": "n=5",
+      "learnable_c": {
+        "accuracy_mean": 52.9333,
+        "accuracy_std": 3.144,
+        "spike_rate_mean": 0.38847,
+        "c_final_mean": 0.985012,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 54.3333,
+            "spike_rate": 0.382622,
+            "c_final": 0.984439,
+            "elapsed_sec": 4801.9
+          },
+          {
+            "run_id": 1,
+            "accuracy": 56.3333,
+            "spike_rate": 0.391666,
+            "c_final": 0.978589,
+            "elapsed_sec": 4834.6
+          },
+          {
+            "run_id": 2,
+            "accuracy": 49.0,
+            "spike_rate": 0.388448,
+            "c_final": 0.98939,
+            "elapsed_sec": 4848.3
+          },
+          {
+            "run_id": 3,
+            "accuracy": 49.3333,
+            "spike_rate": 0.389733,
+            "c_final": 0.986828,
+            "elapsed_sec": 4841.9
+          },
+          {
+            "run_id": 4,
+            "accuracy": 55.6667,
+            "spike_rate": 0.389879,
+            "c_final": 0.985813,
+            "elapsed_sec": 4843.5
+          }
+        ]
+      },
+      "fixed_c": {
+        "accuracy_mean": 53.8667,
+        "accuracy_std": 2.1145,
+        "spike_rate_mean": 0.385502,
+        "c_final_mean": 1.0,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 57.3333,
+            "spike_rate": 0.388097,
+            "c_final": 1.0,
+            "elapsed_sec": 3863.3
+          },
+          {
+            "run_id": 1,
+            "accuracy": 54.3333,
+            "spike_rate": 0.393032,
+            "c_final": 1.0,
+            "elapsed_sec": 3867.0
+          },
+          {
+            "run_id": 2,
+            "accuracy": 52.0,
+            "spike_rate": 0.369023,
+            "c_final": 1.0,
+            "elapsed_sec": 3869.9
+          },
+          {
+            "run_id": 3,
+            "accuracy": 51.3333,
+            "spike_rate": 0.390923,
+            "c_final": 1.0,
+            "elapsed_sec": 3875.0
+          },
+          {
+            "run_id": 4,
+            "accuracy": 54.3333,
+            "spike_rate": 0.386436,
+            "c_final": 1.0,
+            "elapsed_sec": 3886.5
+          }
+        ]
+      },
+      "delta_pp_fixed_minus_learnable": 0.9333,
+      "sign_count_fixed_higher": "3/5",
+      "wilcoxon_exact_p_two_sided": 0.375,
+      "wilcoxon_W_plus": 11.5,
+      "wilcoxon_W_minus": 3.5,
+      "per_run_delta_pp": [
+        3.0,
+        -2.0,
+        3.0,
+        2.0,
+        -1.3333
+      ],
+      "significant_at_0.05": false
+    },
+    {
+      "dataset": "ENZYMES",
+      "shot": 2,
+      "n": 5,
+      "n_label": "n=5",
+      "learnable_c": {
+        "accuracy_mean": 23.9733,
+        "accuracy_std": 1.9181,
+        "spike_rate_mean": 0.390089,
+        "c_final_mean": 0.993521,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 25.2,
+            "spike_rate": 0.392959,
+            "c_final": 0.996053,
+            "elapsed_sec": 4734.4
+          },
+          {
+            "run_id": 1,
+            "accuracy": 20.2667,
+            "spike_rate": 0.387554,
+            "c_final": 0.98613,
+            "elapsed_sec": 4271.4
+          },
+          {
+            "run_id": 2,
+            "accuracy": 24.6667,
+            "spike_rate": 0.393248,
+            "c_final": 0.990781,
+            "elapsed_sec": 4265.6
+          },
+          {
+            "run_id": 3,
+            "accuracy": 25.6,
+            "spike_rate": 0.383168,
+            "c_final": 1.010264,
+            "elapsed_sec": 4266.2
+          },
+          {
+            "run_id": 4,
+            "accuracy": 24.1333,
+            "spike_rate": 0.393515,
+            "c_final": 0.984379,
+            "elapsed_sec": 4270.2
+          }
+        ]
+      },
+      "fixed_c": {
+        "accuracy_mean": 23.6533,
+        "accuracy_std": 1.7087,
+        "spike_rate_mean": 0.382201,
+        "c_final_mean": 1.0,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 26.1333,
+            "spike_rate": 0.385108,
+            "c_final": 1.0,
+            "elapsed_sec": 3952.4
+          },
+          {
+            "run_id": 1,
+            "accuracy": 21.4667,
+            "spike_rate": 0.384955,
+            "c_final": 1.0,
+            "elapsed_sec": 3943.2
+          },
+          {
+            "run_id": 2,
+            "accuracy": 24.4,
+            "spike_rate": 0.385634,
+            "c_final": 1.0,
+            "elapsed_sec": 3951.1
+          },
+          {
+            "run_id": 3,
+            "accuracy": 24.2667,
+            "spike_rate": 0.37413,
+            "c_final": 1.0,
+            "elapsed_sec": 3955.1
+          },
+          {
+            "run_id": 4,
+            "accuracy": 22.0,
+            "spike_rate": 0.381179,
+            "c_final": 1.0,
+            "elapsed_sec": 3948.0
+          }
+        ]
+      },
+      "delta_pp_fixed_minus_learnable": -0.32,
+      "sign_count_fixed_higher": "2/5",
+      "wilcoxon_exact_p_two_sided": 0.625,
+      "wilcoxon_W_plus": 5.0,
+      "wilcoxon_W_minus": 10.0,
+      "per_run_delta_pp": [
+        0.9333,
+        1.2,
+        -0.2667,
+        -1.3333,
+        -2.1333
+      ],
+      "significant_at_0.05": false
+    },
+    {
+      "dataset": "DD",
+      "shot": 2,
+      "n": 5,
+      "n_label": "n=5",
+      "learnable_c": {
+        "accuracy_mean": 56.2,
+        "accuracy_std": 6.6017,
+        "spike_rate_mean": 0.393699,
+        "c_final_mean": 0.995254,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 60.6667,
+            "spike_rate": 0.409594,
+            "c_final": 0.990404,
+            "elapsed_sec": 6292.5
+          },
+          {
+            "run_id": 1,
+            "accuracy": 56.3333,
+            "spike_rate": 0.393217,
+            "c_final": 0.965769,
+            "elapsed_sec": 6214.8
+          },
+          {
+            "run_id": 2,
+            "accuracy": 47.0,
+            "spike_rate": 0.390185,
+            "c_final": 1.009448,
+            "elapsed_sec": 5300.5
+          },
+          {
+            "run_id": 3,
+            "accuracy": 65.6667,
+            "spike_rate": 0.378364,
+            "c_final": 1.000507,
+            "elapsed_sec": 5277.6
+          },
+          {
+            "run_id": 4,
+            "accuracy": 51.3333,
+            "spike_rate": 0.397134,
+            "c_final": 1.010143,
+            "elapsed_sec": 5194.5
+          }
+        ]
+      },
+      "fixed_c": {
+        "accuracy_mean": 58.8667,
+        "accuracy_std": 4.4352,
+        "spike_rate_mean": 0.382437,
+        "c_final_mean": 1.0,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 55.0,
+            "spike_rate": 0.39442,
+            "c_final": 1.0,
+            "elapsed_sec": 3875.3
+          },
+          {
+            "run_id": 1,
+            "accuracy": 57.6667,
+            "spike_rate": 0.392634,
+            "c_final": 1.0,
+            "elapsed_sec": 3887.7
+          },
+          {
+            "run_id": 2,
+            "accuracy": 58.6667,
+            "spike_rate": 0.395707,
+            "c_final": 1.0,
+            "elapsed_sec": 3892.0
+          },
+          {
+            "run_id": 3,
+            "accuracy": 67.3333,
+            "spike_rate": 0.394396,
+            "c_final": 1.0,
+            "elapsed_sec": 3882.9
+          },
+          {
+            "run_id": 4,
+            "accuracy": 55.6667,
+            "spike_rate": 0.335029,
+            "c_final": 1.0,
+            "elapsed_sec": 3882.2
+          }
+        ]
+      },
+      "delta_pp_fixed_minus_learnable": 2.6667,
+      "sign_count_fixed_higher": "4/5",
+      "wilcoxon_exact_p_two_sided": 0.4375,
+      "wilcoxon_W_plus": 11.0,
+      "wilcoxon_W_minus": 4.0,
+      "per_run_delta_pp": [
+        -5.6667,
+        1.3333,
+        11.6667,
+        1.6667,
+        4.3333
+      ],
+      "significant_at_0.05": false
+    },
+    {
+      "dataset": "REDDIT-M5K",
+      "shot": 2,
+      "n": 10,
+      "n_label": "n=10",
+      "learnable_c": {
+        "accuracy_mean": 38.4133,
+        "accuracy_std": 1.9636,
+        "spike_rate_mean": 0.368675,
+        "c_final_mean": 1.00795,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 39.7333,
+            "spike_rate": 0.359625,
+            "c_final": 1.009367,
+            "elapsed_sec": 5967.4
+          },
+          {
+            "run_id": 1,
+            "accuracy": 36.1333,
+            "spike_rate": 0.371029,
+            "c_final": 1.010216,
+            "elapsed_sec": 14374.6
+          },
+          {
+            "run_id": 2,
+            "accuracy": 34.8,
+            "spike_rate": 0.390496,
+            "c_final": 1.006116,
+            "elapsed_sec": 21199.1
+          },
+          {
+            "run_id": 3,
+            "accuracy": 39.7333,
+            "spike_rate": 0.38844,
+            "c_final": 1.01068,
+            "elapsed_sec": 21743.3
+          },
+          {
+            "run_id": 4,
+            "accuracy": 38.9333,
+            "spike_rate": 0.349607,
+            "c_final": 1.010357,
+            "elapsed_sec": 8111.9
+          },
+          {
+            "run_id": 5,
+            "accuracy": 40.1333,
+            "spike_rate": 0.356348,
+            "c_final": 1.013215,
+            "elapsed_sec": 6517.6
+          },
+          {
+            "run_id": 6,
+            "accuracy": 38.8,
+            "spike_rate": 0.355054,
+            "c_final": 1.005742,
+            "elapsed_sec": 7320.8
+          },
+          {
+            "run_id": 7,
+            "accuracy": 37.2,
+            "spike_rate": 0.38933,
+            "c_final": 1.007041,
+            "elapsed_sec": 14099.8
+          },
+          {
+            "run_id": 8,
+            "accuracy": 37.0667,
+            "spike_rate": 0.350356,
+            "c_final": 0.997519,
+            "elapsed_sec": 11516.4
+          },
+          {
+            "run_id": 9,
+            "accuracy": 41.6,
+            "spike_rate": 0.376466,
+            "c_final": 1.009246,
+            "elapsed_sec": 4828.0
+          }
+        ]
+      },
+      "fixed_c": {
+        "accuracy_mean": 39.72,
+        "accuracy_std": 2.1953,
+        "spike_rate_mean": 0.384284,
+        "c_final_mean": 1.0,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 41.8667,
+            "spike_rate": 0.378899,
+            "c_final": 1.0,
+            "elapsed_sec": 5052.6
+          },
+          {
+            "run_id": 1,
+            "accuracy": 39.3333,
+            "spike_rate": 0.389022,
+            "c_final": 1.0,
+            "elapsed_sec": 9577.5
+          },
+          {
+            "run_id": 2,
+            "accuracy": 39.7333,
+            "spike_rate": 0.38624,
+            "c_final": 1.0,
+            "elapsed_sec": 16417.7
+          },
+          {
+            "run_id": 3,
+            "accuracy": 42.5333,
+            "spike_rate": 0.394712,
+            "c_final": 1.0,
+            "elapsed_sec": 17888.6
+          },
+          {
+            "run_id": 4,
+            "accuracy": 41.3333,
+            "spike_rate": 0.38036,
+            "c_final": 1.0,
+            "elapsed_sec": 18127.1
+          },
+          {
+            "run_id": 5,
+            "accuracy": 40.0,
+            "spike_rate": 0.383752,
+            "c_final": 1.0,
+            "elapsed_sec": 5472.2
+          },
+          {
+            "run_id": 6,
+            "accuracy": 37.6,
+            "spike_rate": 0.376674,
+            "c_final": 1.0,
+            "elapsed_sec": 5552.9
+          },
+          {
+            "run_id": 7,
+            "accuracy": 37.6,
+            "spike_rate": 0.386488,
+            "c_final": 1.0,
+            "elapsed_sec": 5334.3
+          },
+          {
+            "run_id": 8,
+            "accuracy": 35.3333,
+            "spike_rate": 0.3712,
+            "c_final": 1.0,
+            "elapsed_sec": 11587.4
+          },
+          {
+            "run_id": 9,
+            "accuracy": 41.8667,
+            "spike_rate": 0.395493,
+            "c_final": 1.0,
+            "elapsed_sec": 13841.0
+          }
+        ]
+      },
+      "delta_pp_fixed_minus_learnable": 1.3067,
+      "sign_count_fixed_higher": "7/10",
+      "wilcoxon_exact_p_two_sided": 0.083984,
+      "wilcoxon_W_plus": 45.0,
+      "wilcoxon_W_minus": 10.0,
+      "per_run_delta_pp": [
+        2.1333,
+        3.2,
+        4.9333,
+        2.8,
+        2.4,
+        -0.1333,
+        -1.2,
+        0.4,
+        -1.7333,
+        0.2667
+      ],
+      "significant_at_0.05": false
+    },
+    {
+      "dataset": "REDDIT-M5K (5-seed subset)",
+      "shot": 2,
+      "n": 5,
+      "n_label": "n=5",
+      "learnable_c": {
+        "accuracy_mean": 37.8667,
+        "accuracy_std": 2.0256,
+        "spike_rate_mean": 0.371839,
+        "c_final_mean": 1.009347,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 39.7333,
+            "spike_rate": 0.359625,
+            "c_final": 1.009367,
+            "elapsed_sec": 5967.4
+          },
+          {
+            "run_id": 1,
+            "accuracy": 36.1333,
+            "spike_rate": 0.371029,
+            "c_final": 1.010216,
+            "elapsed_sec": 14374.6
+          },
+          {
+            "run_id": 2,
+            "accuracy": 34.8,
+            "spike_rate": 0.390496,
+            "c_final": 1.006116,
+            "elapsed_sec": 21199.1
+          },
+          {
+            "run_id": 3,
+            "accuracy": 39.7333,
+            "spike_rate": 0.38844,
+            "c_final": 1.01068,
+            "elapsed_sec": 21743.3
+          },
+          {
+            "run_id": 4,
+            "accuracy": 38.9333,
+            "spike_rate": 0.349607,
+            "c_final": 1.010357,
+            "elapsed_sec": 8111.9
+          }
+        ]
+      },
+      "fixed_c": {
+        "accuracy_mean": 40.96,
+        "accuracy_std": 1.2319,
+        "spike_rate_mean": 0.385846,
+        "c_final_mean": 1.0,
+        "cells": [
+          {
+            "run_id": 0,
+            "accuracy": 41.8667,
+            "spike_rate": 0.378899,
+            "c_final": 1.0,
+            "elapsed_sec": 5052.6
+          },
+          {
+            "run_id": 1,
+            "accuracy": 39.3333,
+            "spike_rate": 0.389022,
+            "c_final": 1.0,
+            "elapsed_sec": 9577.5
+          },
+          {
+            "run_id": 2,
+            "accuracy": 39.7333,
+            "spike_rate": 0.38624,
+            "c_final": 1.0,
+            "elapsed_sec": 16417.7
+          },
+          {
+            "run_id": 3,
+            "accuracy": 42.5333,
+            "spike_rate": 0.394712,
+            "c_final": 1.0,
+            "elapsed_sec": 17888.6
+          },
+          {
+            "run_id": 4,
+            "accuracy": 41.3333,
+            "spike_rate": 0.38036,
+            "c_final": 1.0,
+            "elapsed_sec": 18127.1
+          }
+        ]
+      },
+      "delta_pp_fixed_minus_learnable": 3.0933,
+      "sign_count_fixed_higher": "5/5",
+      "wilcoxon_exact_p_two_sided": 0.0625,
+      "wilcoxon_W_plus": 15.0,
+      "wilcoxon_W_minus": 0.0,
+      "per_run_delta_pp": [
+        2.1333,
+        3.2,
+        4.9333,
+        2.8,
+        2.4
+      ],
+      "significant_at_0.05": false
+    }
+  ],
+  "interpretation": "No dataset shows a statistically significant accuracy gain from learnable curvature at the 0.05 level. The claim is 'no benefit detected under this 2-shot protocol', NOT equivalence. The unit-curvature default c=1.0 is retained."
+}

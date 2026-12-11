@@ -1,6 +1,6 @@
 import os, sys, json
 # Redirect OGB/PyG cache to D: to protect the nearly-full C: drive
-CACHE = "D:/2026/paper/PBB/post/data/ogb_cache"
+CACHE = "./data/ogb_cache"
 os.makedirs(CACHE, exist_ok=True)
 os.environ.setdefault("OGB_DIR", CACHE)
 os.environ.setdefault("TORCH_GEOMETRIC_DIR", CACHE)

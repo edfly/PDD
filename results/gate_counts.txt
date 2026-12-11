@@ -1,5 +1,5 @@
 verification/audit_data.py 836
-verification/verify_numbers.py 694
+verification/verify_numbers.py 857
 verification/verify_hyperparams.py 28
 verification/verify_algorithm_mapping.py 29
 verification/verify_euc_claims.py 9

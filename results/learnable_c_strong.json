@@ -1,0 +1,132 @@
+{
+  "artifact": "strong_curvature_intervention_mechanism_probe",
+  "role_in_paper": "Appendix D mechanism probe that removes the weak-intervention alternative explanation; complementary to (not a replacement for) the Appendix C control in learnable_c_control.json",
+  "status": "complete_paired_probe",
+  "provenance": {
+    "orx_project": "47e8fa55-a36b-4c19-a097-e59ebe270334",
+    "probe_parent_node": "d3afb512-86a5-4f9e-b41d-4132d3235b1b",
+    "probe_parent_commit": "3ea1b68",
+    "arm_a_node": "731536a7-36f3-4ae9-84dd-30c9503e6242",
+    "arm_a_commit": "0bbbcec",
+    "arm_b_node": "f9821640-72f3-4ada-9c65-e9ad16cea3e8",
+    "arm_b_commit": "e0a2c34",
+    "raw_files": [
+      "_strong_v2_raw/strong_v2_learnable.json",
+      "_strong_v2_raw/strong_v2_fixed.json"
+    ],
+    "builder": "figureCode/build_strong_c_results.py",
+    "device": "cuda",
+    "mini_smoke_verification": "1 epoch x 3 episodes, c 0.5 -> 0.4710 (5.8%) before the full run; full-run E1 confirmed c=0.3985 in Arm A vs 0.5000 frozen in Arm B"
+  },
+  "protocol": {
+    "datasets": [
+      "MUTAG",
+      "PROTEINS",
+      "DD",
+      "ENZYMES",
+      "REDDIT-M5K"
+    ],
+    "shots": [
+      2
+    ],
+    "n_runs": 1,
+    "epochs": 50,
+    "episodes_per_epoch": 20,
+    "test_episodes": 30,
+    "c_init": 0.5,
+    "c_lr": 0.02,
+    "lambda_sr": 0.5,
+    "r_target": 0.4,
+    "command": "python orx_run/learnable_c.py --config config/learnable_c.json",
+    "arm_equivalence_audit": "sibling nodes of the same parent, identical runner/commit, identical command; configs differ only in learnable_c (plus the output filename)"
+  },
+  "blocks": [
+    {
+      "dataset": "MUTAG",
+      "cell": "MUTAG_2shot_run0",
+      "learnable_acc": 91.0,
+      "fixed_acc": 91.3333,
+      "delta_fixed_minus_learnable_pp": 0.3333,
+      "learnable_spike_rate": 0.40412,
+      "fixed_spike_rate": 0.405926,
+      "c_init": 0.5,
+      "c_final": 0.299603,
+      "c_move_pct": 40.08,
+      "learnable_elapsed_sec": 5324.2,
+      "fixed_elapsed_sec": 4463.1
+    },
+    {
+      "dataset": "PROTEINS",
+      "cell": "PROTEINS_2shot_run0",
+      "learnable_acc": 54.3333,
+      "fixed_acc": 58.3333,
+      "delta_fixed_minus_learnable_pp": 4.0,
+      "learnable_spike_rate": 0.374816,
+      "fixed_spike_rate": 0.368468,
+      "c_init": 0.5,
+      "c_final": 0.335923,
+      "c_move_pct": 32.82,
+      "learnable_elapsed_sec": 5310.1,
+      "fixed_elapsed_sec": 4467.1
+    },
+    {
+      "dataset": "DD",
+      "cell": "DD_2shot_run0",
+      "learnable_acc": 55.6667,
+      "fixed_acc": 55.6667,
+      "delta_fixed_minus_learnable_pp": 0.0,
+      "learnable_spike_rate": 0.392807,
+      "fixed_spike_rate": 0.395937,
+      "c_init": 0.5,
+      "c_final": 0.238747,
+      "c_move_pct": 52.25,
+      "learnable_elapsed_sec": 5302.7,
+      "fixed_elapsed_sec": 4448.2
+    },
+    {
+      "dataset": "ENZYMES",
+      "cell": "ENZYMES_2shot_run0",
+      "learnable_acc": 24.9333,
+      "fixed_acc": 24.5333,
+      "delta_fixed_minus_learnable_pp": -0.4,
+      "learnable_spike_rate": 0.388578,
+      "fixed_spike_rate": 0.399605,
+      "c_init": 0.5,
+      "c_final": 0.416351,
+      "c_move_pct": 16.73,
+      "learnable_elapsed_sec": 5492.9,
+      "fixed_elapsed_sec": 4565.7
+    },
+    {
+      "dataset": "REDDIT-M5K",
+      "cell": "REDDIT-M5K_2shot_run0",
+      "learnable_acc": 40.5333,
+      "fixed_acc": 41.2,
+      "delta_fixed_minus_learnable_pp": 0.6667,
+      "learnable_spike_rate": 0.406511,
+      "fixed_spike_rate": 0.385101,
+      "c_init": 0.5,
+      "c_final": 0.241467,
+      "c_move_pct": 51.71,
+      "learnable_elapsed_sec": 5174.3,
+      "fixed_elapsed_sec": 4724.0
+    }
+  ],
+  "summary": {
+    "n_cells": 5,
+    "delta_sign_fixed_higher": 3,
+    "delta_sign_learnable_higher": 1,
+    "delta_ties": 1,
+    "mean_delta_fixed_minus_learnable_pp": 0.92,
+    "min_c_move_pct": 16.73,
+    "max_c_move_pct": 52.25,
+    "mean_c_move_pct": 38.72,
+    "weak_control_max_c_move_pct": 1.5
+  },
+  "interpretive_boundary": {
+    "claim_scope": "The intervention magnitude is verified to be large (16-52% movement in c, vs <=1.5% in the original control), so 'the treatment was too weak' is no longer a credible explanation for the absence of a detected learnable-c benefit.",
+    "not_a_statistical_result": "n_runs=1 per cell. No p-values, no confidence intervals, no equivalence test. Descriptive paired differences only.",
+    "not_equivalence": "absence of a detected benefit is not equivalence",
+    "not_in_main_table": "2-shot protocol, not the 1/5-shot main protocol; excluded from main results, energy accounting and Tier-1 analytic claims"
+  }
+}

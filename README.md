@@ -1,9 +1,8 @@
-# SpikeRPGNN — Submission Package for *Neural Networks* (Elsevier), section *Learning Systems*
+# SpikeRPGNN — Submission Package for *Neurocomputing* (Elsevier)
 
-**Manuscript:** *SpikeRPGNN: Controllable Spike Rates through Rate-Calibrated Spiking
-Graph Neural Networks on Riemannian Product Manifolds*
+**Manuscript:** *Commanded Firing Rates in Spiking Graph Neural Networks: A Capacity-Matched Evaluation Discipline*
 **Author:** Kehui Jiang (Hunan Women's University, Changsha, China)
-**Submitted to:** *Neural Networks* (Elsevier), section *Learning Systems*
+**Submitted to:** *Neurocomputing* (Elsevier), Type 1 Regular article
 
 ---
 
@@ -51,13 +50,13 @@ python code/scripts/paper_tables_to_tex.py
 # Verify that every number in the manuscript matches its source file.
 # Point PY at the project interpreter: the gates need numpy/torch/torch_geometric,
 # which the system default python3 may not have.
-PY=/path/to/project/python bash verification/check_all.sh
+PY=/path/to/python-with-torch bash verification/check_all.sh --compile
 ```
 
 `bash verification/check_all.sh` runs **nine gates in this bundle**
 (data consistency; table-number traceability; hyperparameter disclosure;
 algorithm-to-code mapping; Euclidean-control completeness; table
-bold-marking; narrative-claim recomputation; *Neural Networks* venue
+bold-marking; narrative-claim recomputation; *Neurocomputing* venue
 compliance; and cross-file consistency across manuscript, tables, cover
 letter, MANIFEST and README). Exit status 0 means every gate *listed for
 this tree* was present and passed, and the closing banner states how many
@@ -77,13 +76,13 @@ Expected output when the package is intact:
 | Check | Result |
 |---|---|
 | Data consistency | 836 checks pass |
-| Table-number traceability | 694 checks pass |
+| Table-number traceability | 857 checks pass |
 | Hyperparameter disclosure | all match (28 reflections) |
 | Algorithm-to-code mapping | 29 steps match |
-| Euclidean-control completeness | 10 / 10 |
+| Euclidean-control completeness | 10 / 10 items (9 gate assertions) |
 | Table bold-marking | 82 cells |
 | Narrative-claim recomputation | 63 checks pass |
-| Venue compliance (*Neural Networks* / Elsevier) | 47 checks pass |
+| Venue compliance (*Neurocomputing* / Elsevier) | 47 checks pass |
 | Cross-file consistency (5 documents) | 63 checks pass |
 
 ## 3. Operation-count verification
@@ -123,7 +122,7 @@ Always select the interpreter that carries these dependencies explicitly;
 the default `python3` on a clean machine is often a different one:
 
 ```bash
-PY=/path/to/project/python bash verification/check_all.sh
+PY=/path/to/python-with-torch bash verification/check_all.sh --compile
 # If the packages live outside that interpreter's own environment instead:
 EXTRA_PYTHONPATH=/path/containing/torch_geometric bash verification/check_all.sh
 ```
@@ -139,7 +138,7 @@ repeated here so that they travel with the package:
    sensitivity analysis bounds the projection.
 2. **The method does not hold the best mean accuracy in any of the 10
    dataset–shot cells.** The best mean in every cell belongs to a baseline
-   (including the hyperbolic baseline HGCN on MUTAG 1-shot) by 0.4–6.2 percentage
+   (including the hyperbolic baseline HGCN on MUTAG 1-shot) by 0.4–6.7 percentage
    points. This is reported as the expected signature of a method whose
    objective carries a firing-rate constraint that the accuracy-only
    baselines do not carry. The Pareto relation quoted in the paper describes
@@ -148,7 +147,9 @@ repeated here so that they travel with the package:
    scalarization of accuracy against energy (the penalty carries no accuracy
    term).
 3. **Empirical scale is modest.** Five graph-classification benchmarks, five
-   runs per configuration (ten for DD and Rdt-M5k 1-shot), fixed CPU budget.
+   runs per configuration (ten for DD and Rdt-M5k 1-shot), fixed CPU budget
+   for all main-table results. The exploratory 2-shot learnable-c control
+   (Appendix C) ran on CUDA and contributes no main-table or energy row.
 
 ## 6. Ethics and authorship
 
@@ -160,12 +161,11 @@ was supported by the Hunan Provincial Natural Science Foundation of China
 collection and analysis, decision to publish, or preparation of the
 manuscript.
 
-## 7. Figure provenance and AI image-tool statement
+## 7. Figure provenance
 
-All figures in the manuscript — including the graphical abstract — were produced
-entirely from source scripts under `figureCode/` (Python/Matplotlib and
-hand-written TikZ/PDF). **No generative-AI image tools were involved** at any
-stage of figure creation. The figure-to-script mapping is:
+All figures in the manuscript, including the graphical abstract, were produced
+from the source scripts under `figureCode/` (Python/Matplotlib and hand-written
+TikZ/PDF). The figure-to-script mapping is:
 
 | Figure | Source script under `figureCode/` |
 |---|---|
@@ -177,11 +177,9 @@ stage of figure creation. The figure-to-script mapping is:
 | Fig. 6 (silicon projection) | `make_silicon_figure_pdf.py` |
 | Fig. 7 (ablation) | `generate_charts.py` |
 | Fig. 8 (curvature sensitivity) | `generate_charts.py` |
+| Appendix C (learnable-c control) | `generate_charts.py` (`plot_learnable_c_control`), from `results/learnable_c_control.json` built by `build_learnable_c_results.py` |
+| Appendix D (strong-curvature probe) | `generate_charts.py` (`plot_strong_c_intervention`), from `results/learnable_c_strong.json` built by `build_strong_c_results.py` |
 | Graphical abstract | `generate_charts.py` (`plot_graphical_abstract`) |
 
 Every script is vector-first (PDF) at 300 DPI with a Times New Roman / IEEE
-style sheet. All figures are generated by these scripts; no generative-AI image
-tool was involved in producing any figure. This is consistent with the
-manuscript's *Declaration of generative AI and AI-assisted technologies in
-the writing process*, which records that generative AI tools assisted only
-with English language polishing.
+style sheet; all figures are generated by these scripts.

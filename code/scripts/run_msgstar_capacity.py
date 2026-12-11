@@ -22,7 +22,7 @@ Single-run contract (watchdog-friendly):
 
 NOTE: `TUGraphDataset` loads `TUDataset(root="./data/TU", ...)` relative to the
 current working directory, so this runner must be launched with cwd set to the
-tree that owns `data/TU` (i.e. D:/2026/paper/PBB) to reuse the dataset cache.
+tree that owns `data/TU` (i.e. the project root) to reuse the dataset cache.
 """
 import sys
 import os

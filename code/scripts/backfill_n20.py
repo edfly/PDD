@@ -8,7 +8,7 @@ v24_extra_* glob). Idempotent: merging into canonical files dedupes by key.
 """
 import json, os, shutil, glob
 
-R = r"D:/2026/paper/PBB/post/results"
+R = "./results"
 TMP = os.path.join(R, "tmp_n20")
 
 def load_all(pattern):

@@ -29,7 +29,7 @@ RESULTS = os.path.join(POST, "results")
 TABLES = os.path.join(POST, "manuscript", "tables")
 STAGE_MAIN = os.path.join(HERE, "spikergnn_results")
 STAGE_MSG = os.path.join(HERE, "msg_results")
-PY = r"C:/ProgramData/miniconda3/envs/d2l/python.exe"
+PY = sys.executable
 PYLIBS = os.path.join(POST, "paper", "review_v37", "pylibs")
 
 DATASETS = ["MUTAG", "PROTEINS", "ENZYMES", "DD", "REDDIT-M5K"]

@@ -17,7 +17,7 @@ from spikergnn.config import SpikeRPGNNConfig
 from spikergnn.model import create_spikergnn
 from run_nodelevel import SpikeRPGNNNode
 
-_CACHE = "D:/2026/paper/PBB/post/data/ogb_cache"
+_CACHE = "./data/ogb_cache"
 os.environ.setdefault("OGB_DIR", _CACHE)
 os.environ.setdefault("TORCH_GEOMETRIC_DIR", _CACHE)
 DEV = "cuda"

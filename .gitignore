@@ -1,0 +1,45 @@
+# Local tooling and environments (never committed)
+.venv_ace/
+.workbuddy/
+__pycache__/
+*.pyc
+
+# LaTeX / build artefacts at repository root
+/*.aux
+/*.bbl
+/*.blg
+/*.out
+/*.abs
+/*.log
+/texput.log
+/bibtex.log
+/compile_*.log
+
+# Delivery package and large binary artefacts
+/SpikeRPGNN_submission.zip
+/shd_test.h5.gz
+
+# Working snapshots, backups, scratch scripts and raw experiment trees
+/_*/
+/_*.py
+/archive/
+/data/
+/github/
+/paper/
+/result/
+
+# Submission material (delivered separately in the submission zip)
+/cover_letter/
+/figureCode/
+/figures/
+/manuscript/
+/submission/
+/supplementary/
+/verification/
+# Root-level Markdown: only the two canonical documents are tracked.
+# Everything else here is an internal working note or review report.
+/*.md
+!/README.md
+!/MANIFEST.md
+/highlights.txt
+/suggested_reviewers.md

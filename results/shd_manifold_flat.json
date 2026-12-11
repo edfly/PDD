@@ -1,0 +1,65 @@
+{
+  "artifact": "shd_manifold_vs_flat_equal_params",
+  "status": "deposited_from_original_run_logs",
+  "provenance": {
+    "source_files": [
+      "code/validate_manifold/layer2_manifold.json",
+      "code/validate_manifold/layer2_flat.json"
+    ],
+    "runner": "code/validate_manifold/layer2_shd.py",
+    "data": {
+      "train": "D:/MSVN/data/SHD/shd_train.h5.gz",
+      "test": "D:/MSVN/data/SHD/shd_test.h5.gz",
+      "test_eval_split": "70/30 train/eval split of the SHD test set (no separate train split used in this probe)",
+      "cache": "D:/MSVN/data/SHD/_shd_test_T25_spk_cache.pt"
+    },
+    "device": "cuda",
+    "note": "Per-seed values are copied verbatim from the original 2026-11-02 run JSONs found on disk; mean/CI recomputed independently and match the archived values."
+  },
+  "protocol": {
+    "task": "SHD spike classification (Spiking Heidelberg Digits)",
+    "model_manifold": "SpikeRPGNN SpikeSequenceNet, c=1 ProductManifold",
+    "model_flat": "FlatSpikeSequenceNet: byte-identical neuron path, Euclidean stub, no learnable params",
+    "param_parity": 26232,
+    "epochs": 15,
+    "n_seeds": 5,
+    "seed0": 0,
+    "lambda_sr": 0.1,
+    "r_target": 0.4,
+    "speaker_probe": "25% of training speakers held out (unseen-speaker subset)"
+  },
+  "manifold": {
+    "test_acc_mean": 0.090882,
+    "test_acc_ci95": 0.02111,
+    "test_acc_per_seed": [
+      0.114706,
+      0.060294,
+      0.1,
+      0.070588,
+      0.108824
+    ],
+    "shift_acc_mean": 0.091322,
+    "shift_acc_ci95": 0.029767,
+    "params": 26232
+  },
+  "flat": {
+    "test_acc_mean": 0.1,
+    "test_acc_ci95": 0.024508,
+    "test_acc_per_seed": [
+      0.117647,
+      0.079412,
+      0.101471,
+      0.066176,
+      0.135294
+    ],
+    "shift_acc_mean": 0.106618,
+    "shift_acc_ci95": 0.040562,
+    "params": 26232
+  },
+  "geometric_benefit_on_SHD": -0.009118,
+  "interpretive_boundary": {
+    "conclusion": "no detectable geometric benefit; point estimate marginally negative",
+    "power": "low-power: 5 seeds, 15 epochs, test-set-only split; CIs overlap",
+    "claim_scope": "does not support (but is low-powered against) the claim that geometry earns a predictive benefit; NOT a definitive null"
+  }
+}

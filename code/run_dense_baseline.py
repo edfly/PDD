@@ -29,7 +29,7 @@ Usage (single-run queue contract, watchdog-friendly):
         --device cuda --out results/gat_baselines_v30.json --n-runs 5
 
 NOTE on cwd: TUGraphDataset loads TUDataset(root="./data/TU", ...) relative to
-the current working directory, so launch with cwd = D:/2026/paper/PBB (the tree
+the current working directory, so launch with cwd = the project root (the tree
 that owns data/TU) to reuse the dataset cache.
 """
 import sys

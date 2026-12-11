@@ -19,7 +19,7 @@ try:
 except Exception:
     HAVE_SCIPY = False
 
-POST = r"D:/2026/paper/PBB/post"
+POST = "."
 RES = os.path.join(POST, "results")
 
 FILES_RS = ["full_results_v24.json", "v24_5shot.json", "v24_dd.json",

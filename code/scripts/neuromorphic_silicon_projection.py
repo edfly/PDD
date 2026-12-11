@@ -30,7 +30,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
-POST = "D:/2026/paper/PBB/post"
+POST = "."
 ANALYSIS = f"{POST}/results/analysis_v30.json"
 OUT_JSON = f"{POST}/results/energy_silicon_projection.json"
 OUT_TAB  = f"{POST}/manuscript/tables/energy_silicon_table.tex"

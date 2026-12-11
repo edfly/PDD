@@ -38,7 +38,7 @@ TMP_MSG = os.path.join(RESULTS, "tmp_msgstar")
 TMP_ABL = os.path.join(RESULTS, "tmp_abl_stmp")
 
 PYLIBS = os.path.join(POST, "paper", "review_v37", "pylibs")
-PY = r"C:/ProgramData/miniconda3/envs/d2l/python.exe"
+PY = sys.executable
 
 MASTER_MSG = os.path.join(RESULTS, "msgstar_d128_results.json")
 MASTER_ABL = os.path.join(RESULTS, "ablation_stmp_v30.json")

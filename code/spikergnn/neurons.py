@@ -119,8 +119,9 @@ class ATanSurrogate(nn.Module):
 
         # Backward: ATan surrogate gradient
         if self.training:
-            # g(x) = atan(β*x) / π + 0.5  (shifted atan to range [0,1])
-            # g'(x) = β / (π * (1 + (β*x/π)²))
+            # Surrogate gradient (STE): g'(x) = (β/π) / (1 + (β*x/π)²).
+            # Formal primitive g(x) = 1/2 + arctan(β*x/π); the forward pass is
+            # a hard threshold, so only g' is used and g need not lie in [0,1].
             # Key: gradient decays as 1/x², not exponentially!
             pi = math.pi
             bp = self.beta / pi

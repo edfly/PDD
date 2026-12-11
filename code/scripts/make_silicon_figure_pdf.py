@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Dependency-free vector PDF figure for the cross-platform energy projection.
+"""SUPERSEDED (2026-11-24): use figureCode/redraw_silicon.py instead.
+The hand-written PDF emitted by this script has a malformed `Tm` operator and a
+missing Symbol font; renderers recover only the axis ticks and draw no bars.
+Kept for provenance only -- do NOT use it to regenerate the submitted figure.
+
+Dependency-free vector PDF figure for the cross-platform energy projection.
 
 matplotlib savefig is killed by the sandbox in this environment, so this
 script emits a valid PDF by hand (no native libraries). Reads
@@ -12,7 +17,7 @@ rotated y-axis title.
 """
 import json, math
 
-POST = "D:/2026/paper/PBB/post"
+POST = "."
 DATA = f"{POST}/results/energy_silicon_projection.json"
 OUT = f"{POST}/figures/energy_silicon_projection.pdf"
 
@@ -24,8 +29,13 @@ methods = [("Proto-GIN", "Proto-GIN (r=1.0)"),
             ("SpikeRPGNN", "SpikeRPGNN")]
 keys = ["E_loihi_mean", "E_truenorth_mean", "E_analytic_mean", "E_dense_gpu_mean"]
 sub_names = ["Loihi (23.6)", "TrueNorth (26)", "Analytic (0.9)", "Dense GPU (4.6)"]
-colors = [(0.122, 0.467, 0.706), (1.0, 0.498, 0.055),
-          (0.173, 0.627, 0.173), (0.498, 0.498, 0.498)]
+# Okabe-Ito CVD-safe colours, one hue per substrate so the four bars read
+# correctly without colour perception (complementing the 6-method palette in
+# generate_charts.py).
+colors = [(0.337, 0.706, 0.914),   # Loihi      -> sky blue
+          (0.902, 0.624, 0.000),   # TrueNorth  -> orange
+          (0.000, 0.620, 0.451),   # Analytic   -> bluish green
+          (0.800, 0.475, 0.655)]   # Dense GPU  -> reddish purple
 
 W, H = 660.0, 400.0
 x0, x1, y0, y1 = 86.0, 636.0, 70.0, 348.0
