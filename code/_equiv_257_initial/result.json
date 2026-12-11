@@ -1,0 +1,40 @@
+{
+  "task": "#257 numerical-equivalence smoke test",
+  "device": "cuda",
+  "torch": "2.11.0+cu126",
+  "before_arm": "current code with #253-#256 reverse-patched (per-step .item() syncs + per-op CPU c rebuild); NOT a historical snapshot; diff at before.diff",
+  "after_arm": "current code/ tree",
+  "protocol": "same state_dict, same fixed input, eval + no_grad, CPU+CUDA seeds reset to 1234 per forward, G=4 x N0=30",
+  "max_abs_diff_hyp": 4.4405460357666016e-06,
+  "max_abs_diff_euc": 4.76837158203125e-07,
+  "bit_exact": false,
+  "allclose_atol1e-6_rtol1e-5": false,
+  "diagnostics": {
+    "spike_count": {
+      "after": 360,
+      "before": 360,
+      "match": true
+    },
+    "debug_sop": {
+      "after": 1824,
+      "before": 1824,
+      "match": true
+    }
+  },
+  "sync_events": {
+    "aten::item": {
+      "after": 52,
+      "before": 72
+    },
+    "aten::_local_scalar_dense": {
+      "after": 52,
+      "before": 72
+    },
+    "Memcpy DtoH": {
+      "after": 52,
+      "before": 72
+    }
+  },
+  "interpretive_boundary": "Establishes that the four optimisations do not change encode_nodes embeddings or spike/SOP diagnostics on this paired smoke test. It is not a full training-run equivalence proof and does not replace the 9 gates.",
+  "verdict": "FAIL"
+}

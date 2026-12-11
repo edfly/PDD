@@ -1,0 +1,70 @@
+{
+  "task": "#257 numerical-equivalence smoke test",
+  "device": "cuda",
+  "torch": "2.11.0+cu126",
+  "arms": {
+    "after": "current code/ tree",
+    "before_full": "all #253-#256 reverse-patched; diff at before_full.diff",
+    "before_sync_only": "only #254-#256 reverse-patched, #253 kept; diff at before_sync.diff"
+  },
+  "before_is_historical_snapshot": false,
+  "before_note": "git history flattened by #322; 9-10月 copies differ in 8-9 files, so reverse-patching the current tree is the only variable-isolating construction",
+  "protocol": "same state_dict, same fixed input, eval + no_grad, CPU+CUDA seeds reset to 1234 per forward, G=4 x N0=30, T=8, in_dim=128",
+  "comparisons": {
+    "after_vs_before_sync_only": {
+      "max_abs_diff_hyp": 7.014721632003784e-06,
+      "max_abs_diff_euc": 3.5762786865234375e-07,
+      "scale_relative_hyp": 3.56171539174027e-05,
+      "scale_relative_euc": 1.500827255983498e-07,
+      "bit_exact": false,
+      "within_tolerance": true
+    },
+    "after_vs_before_full": {
+      "max_abs_diff_hyp": 3.8743019104003906e-07,
+      "max_abs_diff_euc": 3.5762786865234375e-07,
+      "scale_relative_hyp": 1.967171389883004e-06,
+      "scale_relative_euc": 1.50082740614901e-07,
+      "bit_exact": false,
+      "within_tolerance": true
+    }
+  },
+  "tolerance": {
+    "atol": 1e-05,
+    "scale_relative": 0.0001,
+    "rationale": "float32 CUDA scalar-promotion ULP noise; task asks for 'within tolerance', not bit-exactness"
+  },
+  "diagnostics": {
+    "spike_count": {
+      "after": 360,
+      "before_sync_only": 360,
+      "before_full": 360,
+      "match": true
+    },
+    "debug_sop": {
+      "after": 1824,
+      "before_sync_only": 1824,
+      "before_full": 1824,
+      "match": true
+    }
+  },
+  "sync_events": {
+    "aten::item": {
+      "after": 52,
+      "before_sync_only": 72,
+      "before_full": 72
+    },
+    "aten::_local_scalar_dense": {
+      "after": 52,
+      "before_sync_only": 72,
+      "before_full": 72
+    },
+    "Memcpy DtoH": {
+      "after": 52,
+      "before_sync_only": 72,
+      "before_full": 72
+    }
+  },
+  "attribution": "If after-vs-sync-only is bit-exact while after-vs-full differs at ~1e-6, the residual is attributable to #253 (CPU 0-dim scalar -> CUDA buffer scalar promotion), NOT to the sync-removal logic.",
+  "interpretive_boundary": "Paired forward-only smoke test on one small fixed batch. Shows the four optimisations preserve embeddings within float32 tolerance and preserve spike/SOP diagnostics exactly. Not a full training-run equivalence proof; does not replace the 9 gates.",
+  "verdict": "PASS"
+}

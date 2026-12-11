@@ -1,0 +1,79 @@
+{
+  "task": "#257 numerical-equivalence smoke test",
+  "device": "cuda",
+  "torch": "2.11.0+cu126",
+  "arms": {
+    "after": "current code/ tree",
+    "before_full": "all #253-#256 reverse-patched; diff at before_full.diff",
+    "before_sync_only": "only #254-#256 reverse-patched, #253 kept; diff at before_sync.diff"
+  },
+  "before_is_historical_snapshot": false,
+  "before_note": "git history flattened by #322; 9-10月 copies differ in 8-9 files, so reverse-patching the current tree is the only variable-isolating construction",
+  "protocol": "same state_dict, same fixed input, eval + no_grad, CPU+CUDA seeds reset to 1234 per forward, G=4 x N0=30, T=8, in_dim=128",
+  "comparisons": {
+    "after_vs_before_sync_only": {
+      "max_abs_diff_hyp": 5.804002285003662e-06,
+      "max_abs_diff_euc": 4.76837158203125e-07,
+      "scale_relative_hyp": 2.9469736169822552e-05,
+      "scale_relative_euc": 2.0011034084194024e-07,
+      "bit_exact": false,
+      "within_tolerance": true
+    },
+    "after_vs_before_full": {
+      "max_abs_diff_hyp": 5.807727575302124e-06,
+      "max_abs_diff_euc": 4.76837158203125e-07,
+      "scale_relative_hyp": 2.948865350760251e-05,
+      "scale_relative_euc": 2.0011030079779975e-07,
+      "bit_exact": false,
+      "within_tolerance": true
+    },
+    "after_vs_after_repeat_SELF_NOISE": {
+      "max_abs_diff_hyp": 1.6119331121444702e-05,
+      "max_abs_diff_euc": 4.76837158203125e-07,
+      "scale_relative_hyp": 8.184567888484384e-05,
+      "scale_relative_euc": 2.00110320819868e-07,
+      "bit_exact": false
+    }
+  },
+  "tolerance": {
+    "atol": 1e-05,
+    "scale_relative": 0.0001,
+    "rationale": "float32 CUDA scalar-promotion ULP noise; task asks for 'within tolerance', not bit-exactness"
+  },
+  "diagnostics": {
+    "spike_count": {
+      "after": 360,
+      "before_sync_only": 360,
+      "before_full": 360,
+      "match": true
+    },
+    "debug_sop": {
+      "after": 1824,
+      "before_sync_only": 1824,
+      "before_full": 1824,
+      "match": true
+    }
+  },
+  "sync_events": {
+    "aten::item": {
+      "after": 52,
+      "before_sync_only": 72,
+      "before_full": 72
+    },
+    "aten::_local_scalar_dense": {
+      "after": 52,
+      "before_sync_only": 72,
+      "before_full": 72
+    },
+    "Memcpy DtoH": {
+      "after": 52,
+      "before_sync_only": 72,
+      "before_full": 72
+    }
+  },
+  "noise_floor_max_abs": 1.6119331121444702e-05,
+  "worst_cross_arm_max_abs": 5.807727575302124e-06,
+  "attribution": "before/after differences (5.81e-06) are within 3x the same-code cross-process self-noise floor (1.61e-05): they are float32 CUDA run-to-run nondeterminism, NOT attributable to any single optimisation. The earlier conditional hypothesis (pinning the residual on #253) is NOT supported by the data and is withdrawn.",
+  "interpretive_boundary": "Paired forward-only smoke test on one small fixed batch. Shows the four optimisations preserve embeddings within float32 tolerance and preserve spike/SOP diagnostics exactly. Not a full training-run equivalence proof; does not replace the 9 gates.",
+  "verdict": "PASS"
+}

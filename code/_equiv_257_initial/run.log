@@ -1,0 +1,26 @@
+==============================================================================
+#257 paired numerical-equivalence smoke test
+==============================================================================
+device=cuda  torch=2.11.0+cu126  gpu=NVIDIA GeForce RTX 2080 Ti
+[1] build BEFORE arm (reverse patch #253-#256)
+  patched manifolds.py     (183 chars -> 113)
+  patched neurons.py       (681 chars -> 211)
+  patched neurons.py       (781 chars -> 77)
+  patched stmp.py          (424 chars -> 144)
+  patched stmp.py          (406 chars -> 137)
+  patched stmp.py          (662 chars -> 69)
+  patched rgc.py           (442 chars -> 222)
+  7 reverse patches applied; diff archived at D:\2026\paper\PBB\post\code\_equiv_257\before.diff
+[2] shared state_dict + fixed input
+  shared state_dict + fixed input (G=4, N0=30, feat=128) written
+[3] run both arms in isolated processes
+  arm=after  rc=0  pkg_root=D:\2026\paper\PBB\post\code
+  arm=before rc=0  pkg_root=D:\2026\paper\PBB\post\code\_equiv_257\before
+[4] compare embeddings + diagnostics
+  max|after-before| hyp = 4.440546e-06   euc = 4.768372e-07
+  bit_exact=False  allclose(atol=1e-6,rtol=1e-5)=False
+  diagnostics: {"spike_count": {"after": 360, "before": 360, "match": true}, "debug_sop": {"after": 1824, "before": 1824, "match": true}}
+  sync events: {"aten::item": {"after": 52, "before": 72}, "aten::_local_scalar_dense": {"after": 52, "before": 72}, "Memcpy DtoH": {"after": 52, "before": 72}}
+  VERDICT: FAIL
+  result: D:\2026\paper\PBB\post\code\_equiv_257\result.json
+DONE

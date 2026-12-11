@@ -1,0 +1,72 @@
+==============================================================================
+BUILD MODEL
+==============================================================================
+model ready; device=cuda
+
+==============================================================================
+REGIME 1: small graphs (N0=30 each), vary #graphs G  -> batch-independence
+==============================================================================
+  G=   4  total_nodes=   120  encode_nodes fwd =  1555.1 ms
+  G=  16  total_nodes=   480  encode_nodes fwd =  1025.2 ms
+  G=  64  total_nodes=  1920  encode_nodes fwd =   959.1 ms
+  G= 256  total_nodes=  7680  encode_nodes fwd =   728.2 ms
+  G= 512  total_nodes= 15360  encode_nodes fwd =   766.8 ms
+
+==============================================================================
+REGIME 1b: torch.profiler on G=16 (hotspot + sync events)
+==============================================================================
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+                                       cudaLaunchKernel        48.29%     487.370ms        48.29%     487.370ms      30.815us       0.000us         0.00%       0.000us       0.000us         15816  
+                                              aten::mul        11.82%     119.317ms        23.40%     236.209ms      55.176us       8.547ms        24.16%       8.548ms       1.997us          4281  
+                                            aten::clamp         4.56%      46.021ms         9.58%      96.665ms      64.144us       2.874ms         8.13%       2.874ms       1.907us          1507  
+                               aten::linalg_vector_norm         4.91%      49.579ms         8.76%      88.461ms      74.212us       4.743ms        13.41%       4.743ms       3.979us          1192  
+                                              aten::div         4.40%      44.423ms         8.40%      84.819ms      60.585us       3.073ms         8.69%       3.073ms       2.195us          1400  
+                                              aten::min         0.72%       7.302ms         7.07%      71.367ms      68.294us       0.000us         0.00%       2.192ms       2.098us          1045  
+                                          aten::minimum         3.21%      32.397ms         6.35%      64.065ms      61.306us       2.192ms         6.20%       2.192ms       2.098us          1045  
+                                              aten::sub         2.48%      25.016ms         6.29%      63.506ms      57.265us       1.975ms         5.58%       1.979ms       1.784us          1109  
+                                       aten::reciprocal         2.40%      24.255ms         5.63%      56.841ms      59.896us       1.894ms         5.36%       1.894ms       1.996us           949  
+                                              aten::add         2.02%      20.428ms         5.50%      55.524ms      67.302us       1.476ms         4.17%       1.476ms       1.789us           825  
+                                              aten::pow         2.59%      26.094ms         5.34%      53.893ms      58.074us       1.823ms         5.15%       1.823ms       1.965us           928  
+                                            aten::fill_         1.26%      12.689ms         4.76%      48.003ms      41.814us       1.634ms         4.62%       1.634ms       1.424us          1148  
+                                        aten::ones_like         0.47%       4.720ms         4.61%      46.575ms      59.636us       0.000us         0.00%       1.113ms       1.425us           781  
+                                       aten::nan_to_num         0.83%       8.378ms         3.24%      32.681ms      55.204us     516.961us         1.46%       1.034ms       1.746us           592  
+                                              aten::sum         1.41%      14.267ms         2.60%      26.287ms      58.677us       1.632ms         4.61%       1.632ms       3.643us           448  
+                                           aten::linear         0.06%     643.800us         1.94%      19.571ms     241.617us       0.000us         0.00%     949.719us      11.725us            81  
+                                       aten::empty_like         0.59%       5.906ms         1.93%      19.470ms      14.222us       0.000us         0.00%       0.000us       0.000us          1369  
+                                        aten::full_like         0.18%       1.865ms         1.83%      18.468ms      69.953us       0.000us         0.00%     375.961us       1.424us           264  
+                                             aten::rsub         0.36%       3.660ms         1.69%      17.082ms      64.703us       0.000us         0.00%     488.829us       1.852us           264  
+                                            aten::addmm         0.89%       8.985ms         1.53%      15.485ms     238.225us     790.392us         2.23%     801.336us      12.328us            65  
+                                    aten::empty_strided         1.42%      14.351ms         1.42%      14.351ms       9.925us       0.000us         0.00%       0.000us       0.000us          1446  
+                                            aten::copy_         0.15%       1.517ms         0.66%       6.637ms      59.261us     250.978us         0.71%     250.978us       2.241us           112  
+                                            aten::clone         0.06%     638.900us         0.61%       6.198ms      86.083us       0.000us         0.00%     129.794us       1.803us            72  
+                                        cudaMemcpyAsync         0.60%       6.087ms         0.60%       6.087ms      53.865us       0.000us         0.00%       0.000us       0.000us           113  
+                                     aten::scatter_add_         0.25%       2.517ms         0.43%       4.321ms      66.485us     393.692us         1.11%     393.692us       6.057us            65  
+-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  
+Self CPU time total: 1.009s
+Self CUDA time total: 35.368ms
+
+
+SYNC-RELATED EVENTS (item / memcpy DtoH / deviceSynchronize):
+  cudaMemcpyAsync                          count=   113  cpu_total=  6086.8 us  cuda_total=     0.0 us
+  _ZN2at6native29vectorized_elementwise_kernelILi4EZZZNS0_49_GLOBAL__N__97375e57_16_TensorCompare_cu_71e06f4e19launch_clamp_scalarERNS_18TensorIteratorBaseEN3c106ScalarES6_NS0_6detail11ClampLimitsEENKUlvE_clEvENKUlvE5_clEvEUlfE_St5arrayIPcLy2EEEEviT0_T1_ count=  1540  cpu_total=     0.0 us  cuda_total=  2951.1 us
+  Memcpy DtoD (Device -> Device)           count=    61  cpu_total=     0.0 us  cuda_total=    97.3 us
+  _ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_21compare_scalar_kernelIfEEvRNS_18TensorIteratorBaseENS0_50_GLOBAL__N__3a2b9ae4_17_CompareKernels_cu_8f1b29aa6OpTypeET_EUlfE_St5arrayIPcLy2EEEEviT0_T1_ count=    56  cpu_total=     0.0 us  cuda_total=   110.6 us
+  _ZN2at6native29vectorized_elementwise_kernelILi4EZNS0_51_GLOBAL__N__f7789698_12_PowKernel_cu_d0e0fcb7_1032829pow_tensor_scalar_kernel_implIffEEvRNS_18TensorIteratorBaseET0_EUlfE_St5arrayIPcLy2EEEEviS6_T1_ count=    16  cpu_total=     0.0 us  cuda_total=    29.5 us
+  aten::item                               count=    52  cpu_total=  4024.2 us  cuda_total=    86.0 us
+  aten::_local_scalar_dense                count=    52  cpu_total=  3708.3 us  cuda_total=    86.0 us
+  Memcpy DtoH (Device -> Pinned)           count=    52  cpu_total=     0.0 us  cuda_total=    86.0 us
+
+==============================================================================
+REGIME 2: forward-only + peak memory at ogbn-arxiv scale
+FIXED PROTOCOL: drop regime-1/1b tensors, torch.no_grad(), keep train mode.
+Reason: the original script left model.train() autograd graphs live and
+crashed with CUDA OOM at N=169000 on 22 GiB; the baseline log truncated
+at exactly this line for the same reason. This is a harness defect, not a
+model regression. Scales are tried largest-first and reported verbatim.
+==============================================================================
+  N=169000  encode_nodes forward =   892.4 ms   peak GPU mem = 3.38 GB
+  REGIME 2 SCALE = 169000 of requested 169000
+
+DONE

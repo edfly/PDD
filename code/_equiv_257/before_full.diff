@@ -1,0 +1,143 @@
+--- a/manifolds.py
++++ b/manifolds.py
+@@ -102,10 +102,8 @@
+         buffer moves with ``model.cuda()``/``model.cpu()`` and never enters the
+         state_dict, so both device paths keep zero per-op transfers.
+         """
+-        if not hasattr(self, "_c_cached"):
+-            self.register_buffer(
+-                "_c_cached", torch.tensor(self._c_fixed), persistent=False)
+-        return self._c_cached
++        # BEFORE (#253 reverted): rebuild a CPU scalar on every call.
++        return torch.tensor(self._c_fixed)
+ 
+     def _sync_c(self):
+         """Sync self.hyp.c with current self.c for PoincareManifold methods.
+--- a/neurons.py
++++ b/neurons.py
+@@ -444,19 +444,10 @@
+             # occurred in the membrane output.
+             s_out = torch.nan_to_num(s_out, nan=0.0)
+             u_mag = torch.nan_to_num(u_mag, nan=0.0)
+-            # Perf: accumulate spike sums as GPU tensors during the loop and
+-            # materialise the integer counts ONCE at the end of forward
+-            # (single host sync) instead of calling .item() every step, which
+-            # forced a device->host sync that serialised the whole CUDA pipeline.
++            # BEFORE (#254 reverted): per-step host synchronisation.
+             s_sum = s_out.sum()
+-            self._spike_count_acc = (
+-                s_sum if self._spike_count_acc is None
+-                else self._spike_count_acc + s_sum
+-            )
+-            self._episode_spike_count_acc = (
+-                s_sum if self._episode_spike_count_acc is None
+-                else self._episode_spike_count_acc + s_sum
+-            )
++            self._spike_count += int(s_sum.item())
++            self._episode_spike_count += int(s_sum.item())
+             # Expose the node-level binary spike mask of THIS step (detached,
+             # off the autograd path) so downstream energy accounting can count
+             # spike-driven synaptic operations per edge without re-deriving the
+--- a/neurons.py
++++ b/neurons.py
+@@ -526,19 +526,7 @@
+         # Persist membrane potential for next forward call
+         self._u_mag = u_mag.detach().clone()
+ 
+-        # Materialise integer spike counts ONCE here (single host sync per
+-        # forward) instead of per step. This is the only .item() for spike
+-        # counting and does not serialise the CUDA pipeline.
+-        if self._spike_count_acc is not None:
+-            if getattr(self, "_suppress_host_sync", False):
+-                self._spike_count_acc_captured = self._spike_count_acc
+-            else:
+-                self._spike_count = int(self._spike_count_acc.item())
+-        if self._episode_spike_count_acc is not None:
+-            if getattr(self, "_suppress_host_sync", False):
+-                self._episode_spike_count_acc_captured = self._episode_spike_count_acc
+-            else:
+-                self._episode_spike_count = int(self._episode_spike_count_acc.item())
++        # BEFORE: counts were already materialised per step in the hot loop.
+ 
+         # Compute and store spike rate
+         self._total_neurons = N * T
+--- a/stmp.py
++++ b/stmp.py
+@@ -341,14 +341,8 @@
+                 s_out_binary = (spikes[:, 0, :].mean(dim=-1, keepdim=True) > 0.5).float()  # (N, 1)
+                 prev_lif_spikes = s_out_binary
+ 
+-            # Track spike count (accumulate as GPU tensor; materialise the
+-            # integer once at the end of forward to avoid per-step host syncs)
+-            sc_t = self.lif.spike_count_tensor
+-            if sc_t is not None:
+-                self._total_spike_count_acc = (
+-                    sc_t if self._total_spike_count_acc is None
+-                    else self._total_spike_count_acc + sc_t
+-                )
++            # BEFORE (#255 reverted): per-step host sync via integer property.
++            self._total_spike_count += int(self.lif.spike_count)
+ 
+             # Measurement hook: record the node-level binary spike mask of this
+             # step (detached) and accumulate spike-driven SOP. Per the paper's
+--- a/stmp.py
++++ b/stmp.py
+@@ -354,13 +354,8 @@
+             s_t = self.lif._last_spike_mask  # (N,) binary, detached
+             if s_t is not None:
+                 self.debug_spike_gates.append(s_t)
+-                # Perf: accumulate spike-driven SOP as a GPU tensor during the
+-                # loop and materialise to self.debug_sop once at the end of
+-                # forward (single host sync) instead of .item() every step.
+-                sop_t = (s_t * degree).sum()
+-                self._sop_acc = (
+-                    sop_t if self._sop_acc is None else self._sop_acc + sop_t
+-                )
++                # BEFORE (#255 reverted): per-step host sync for SOP.
++                self.debug_sop += int((s_t * degree).sum().item())
+ 
+             # Accumulate for temporal pooling
+             # Outside the DvM window: detach (values needed for pooling, but
+--- a/stmp.py
++++ b/stmp.py
+@@ -370,18 +370,7 @@
+             # Save state for DvM
+             step_states.append((p_hyp.detach().clone(), p_euc.detach().clone()))
+ 
+-        # Materialise spike-count / SOP integers ONCE here (single host sync
+-        # per forward) so the hot loop never calls .item().
+-        if self._total_spike_count_acc is not None:
+-            if getattr(self, "_suppress_host_sync", False):
+-                self._total_spike_count_acc_captured = self._total_spike_count_acc
+-            else:
+-                self._total_spike_count = int(self._total_spike_count_acc.item())
+-        if self._sop_acc is not None:
+-            if getattr(self, "_suppress_host_sync", False):
+-                self._sop_acc_captured = self._sop_acc
+-            else:
+-                self.debug_sop = int(self._sop_acc.item())
++        # BEFORE: spike count and SOP already materialised per step.
+ 
+         # ── DvM: apply truncated BPTT ─────────────────────────────
+         # DvM replaces the last accumulator entry with its output so that
+--- a/rgc.py
++++ b/rgc.py
+@@ -211,15 +211,10 @@
+         alpha_euc = torch.sigmoid(self.residual_alpha)
+         z_euc_new = z_euc + alpha_euc * (z_euc_new - z_euc)
+ 
+-        # Diagnostic: track max node-level Euclidean norm. Gated so the
+-        # per-RGC .item() sync disappears from the hot path during training.
++        # BEFORE (#256 reverted): per-RGC .item() host sync.
+         if self.track_euc_norm:
+-            nrm = z_euc_new.norm(dim=-1)
+-            mx_t = nrm.max()  # tensor, no host sync
+-            self._euc_max_norm_t = (
+-                mx_t if self._euc_max_norm_t is None
+-                else torch.maximum(self._euc_max_norm_t, mx_t)
+-            )
++            mx = float(z_euc_new.norm(dim=-1).max().item())
++            self._euc_max_norm_val = max(self._euc_max_norm_val, mx)
+ 
+         return (z_hyp_new, z_euc_new)
+ 

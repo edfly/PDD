@@ -1,0 +1,35 @@
+==============================================================================
+#257 paired numerical-equivalence smoke test
+==============================================================================
+device=cuda  torch=2.11.0+cu126  gpu=NVIDIA GeForce RTX 2080 Ti
+[1] build two BEFORE arms (full + sync-only attribution)
+  patched manifolds.py     (183 chars -> 113)
+  patched neurons.py       (681 chars -> 211)
+  patched neurons.py       (781 chars -> 77)
+  patched stmp.py          (424 chars -> 144)
+  patched stmp.py          (406 chars -> 137)
+  patched stmp.py          (662 chars -> 69)
+  patched rgc.py           (442 chars -> 222)
+  7 reverse patches applied (full); diff at D:\2026\paper\PBB\post\code\_equiv_257\before_full.diff
+  patched neurons.py       (681 chars -> 211)
+  patched neurons.py       (781 chars -> 77)
+  patched stmp.py          (424 chars -> 144)
+  patched stmp.py          (406 chars -> 137)
+  patched stmp.py          (662 chars -> 69)
+  patched rgc.py           (442 chars -> 222)
+  6 reverse patches applied (sync-only); diff at D:\2026\paper\PBB\post\code\_equiv_257\before_sync.diff
+[2] shared state_dict + fixed input
+  shared state_dict + fixed input (G=4, N0=30, feat=128) written
+[3] run three arms in isolated processes
+  arm=after              rc=0  pkg_root=D:\2026\paper\PBB\post\code
+  arm=before_full        rc=0  pkg_root=D:\2026\paper\PBB\post\code\_equiv_257\before_full
+  arm=before_sync_only   rc=0  pkg_root=D:\2026\paper\PBB\post\code\_equiv_257\before_sync
+[4] compare embeddings + diagnostics + attribution
+  after vs before_sync_only : {"max_abs_diff_hyp": 7.014721632003784e-06, "max_abs_diff_euc": 3.5762786865234375e-07, "scale_relative_hyp": 3.56171539174027e-05, "scale_relative_euc": 1.500827255983498e-07, "bit_exact": false, "within_tolerance": true}
+  after vs before_full      : {"max_abs_diff_hyp": 3.8743019104003906e-07, "max_abs_diff_euc": 3.5762786865234375e-07, "scale_relative_hyp": 1.967171389883004e-06, "scale_relative_euc": 1.50082740614901e-07, "bit_exact": false, "within_tolerance": true}
+  diagnostics: {"spike_count": {"after": 360, "before_sync_only": 360, "before_full": 360, "match": true}, "debug_sop": {"after": 1824, "before_sync_only": 1824, "before_full": 1824, "match": true}}
+  sync events: {"aten::item": {"after": 52, "before_sync_only": 72, "before_full": 72}, "aten::_local_scalar_dense": {"after": 52, "before_sync_only": 72, "before_full": 72}, "Memcpy DtoH": {"after": 52, "before_sync_only": 72, "before_full": 72}}
+  tolerance : {"atol": 1e-05, "scale_relative": 0.0001, "rationale": "float32 CUDA scalar-promotion ULP noise; task asks for 'within tolerance', not bit-exactness"}
+  VERDICT: PASS
+  result: D:\2026\paper\PBB\post\code\_equiv_257\result.json
+DONE
